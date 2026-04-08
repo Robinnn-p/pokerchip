@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Hold'em</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #0a0a0a;
+      --surf: #111;
+      --s2: #181818;
+      --brd: #222;
+      --txt: #f0f0f0;
+      --muted: rgba(240, 240, 240, .35);
+      --green: #4ade80;
+      --red: #f87171;
+      --gold: #fbbf24;
+      --bh: 52px;
+      --r: 10px;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+
+    /* SCREENS */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity .22s, transform .22s;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.97);
+    }
+
+    /* ─── MENU ─── */
+    #s-menu {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 52px;
+    }
+
+    .logo span {
+      color: var(--txt);
+    }
+
+    .mbtn {
+      width: 240px;
+      height: var(--bh);
+      background: transparent;
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background .15s;
+    }
+
+    .mbtn:active {
+      background: var(--s2);
+    }
+
+    .mbtn.pri {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+      font-weight: 500;
+    }
+
+    .mbtn.pri:active {
+      background: #ccc;
+    }
+
+    /* ─── CONFIG ─── */
+    #s-cfg {
+      background: var(--bg);
+      padding: env(safe-area-inset-top, 20px) 24px env(safe-area-inset-bottom, 20px);
+    }
+
+    .cfg-hdr {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 0 24px;
+    }
+
+    .back {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--brd);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--txt);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cfg-ttl {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .csec {
+      margin-bottom: 20px;
+    }
+
+    .clbl {
+      font-size: 10px;
+      letter-spacing: .25em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cinp {
+      width: 100%;
+      height: 48px;
+      background: var(--surf);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      padding: 0 16px;
+      outline: none;
+    }
+
+    .cinp:focus {
+      border-color: #444;
+    }
+
+    .crow {
+      display: flex;
+      gap: 12px;
+    }
+
+    .crow .csec {
+      flex: 1;
+    }
+
+    .blinfo {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .tog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+      background: var(--surf);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      padding: 0 16px;
+    }
+
+    .tog-lbl {
+      font-size: 13px;
+    }
+
+    .tog {
+      width: 44px;
+      height: 26px;
+      background: var(--brd);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .tog.on {
+      background: var(--green);
+    }
+
+    .tog::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      transition: transform .2s;
+    }
+
+    .tog.on::after {
+      transform: translateX(18px);
+    }
+
+    .cstart {
+      margin-top: auto;
+      width: 100%;
+      height: var(--bh);
+      background: var(--txt);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cstart:active {
+      background: #ccc;
+    }
+
+    .pcrow {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pc-btn {
+      flex: 1;
+      height: 48px;
+      background: var(--surf);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .pc-btn.on {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+    }
+
+    /* ─── TRANSITION ─── */
+    #s-tr {
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      cursor: pointer;
+    }
+
+    .tr-lbl {
+      font-size: 11px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tr-ttl {
+      font-family: 'Syne', sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .tr-hint {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+
+    /* ─── RULES ─── */
+    #s-rules {
+      background: var(--bg);
+      padding: env(safe-area-inset-top, 20px) 24px env(safe-area-inset-bottom, 24px);
+      overflow-y: auto;
+    }
+
+    .rc {
+      font-size: 13px;
+      line-height: 1.75;
+      color: rgba(240, 240, 240, .7);
+      padding-bottom: 20px;
+    }
+
+    .rc h3 {
+      font-family: 'Syne', sans-serif;
+      color: var(--txt);
+      font-size: 14px;
+      margin: 20px 0 6px;
+      letter-spacing: .1em;
+    }
+
+    /* ─── GAME ─── */
+    #s-game {
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #game-wrap {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Layout 2p */
+    .lay2 {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      height: 100%;
+    }
+
+    /* Layout 3-4p */
+    .lay4 {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      grid-template-columns: 1fr 1fr;
+      height: 100%;
+    }
+
+    .lay4 .pot-cell {
+      grid-column: 1/3;
+    }
+
+    /* ─── PLAYER ZONE ─── */
+    .pzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 10px;
+      touch-action: none;
+      overflow: hidden;
+      border: 1px solid transparent;
+    }
+
+    .pzone.rot {
+      transform: rotate(180deg);
+    }
+
+    /* Greyed/folded */
+    .pzone.folded::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: repeating-linear-gradient(135deg, transparent, transparent 10px, rgba(255, 255, 255, .025) 10px, rgba(255, 255, 255, .025) 12px);
+    }
+
+    .pzone.folded .pinner {
+      opacity: .22;
+    }
+
+    /* Disabled (missing player slot) */
+    .pzone.disabled {
+      background: repeating-linear-gradient(135deg, transparent, transparent 10px, rgba(255, 255, 255, .02) 10px, rgba(255, 255, 255, .02) 12px);
+      opacity: .3;
+    }
+
+    .pinner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      width: 100%;
+    }
+
+    .p-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color .2s;
+    }
+
+    .p-name.active {
+      color: var(--txt);
+    }
+
+    .p-stk {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+    }
+
+    .p-stk.bump {
+      animation: bump .35s ease;
+    }
+
+    @keyframes bump {
+      0% {
+        transform: scale(1)
+      }
+
+      40% {
+        transform: scale(1.12)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    .p-bet {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: .05em;
+      min-height: 14px;
+    }
+
+    .dbadge {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      font-size: 8px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 2px 5px;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .dbadge.vis {
+      opacity: 1;
+    }
+
+    .bbadge {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      font-size: 8px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--brd);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .pzone.rot .dbadge {
+      top: auto;
+      bottom: 5px;
+      right: auto;
+      left: 8px;
+    }
+
+    .pzone.rot .bbadge {
+      top: auto;
+      bottom: 5px;
+      left: auto;
+      right: 8px;
+    }
+
+    /* Action row */
+    .arow {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    .abtn {
+      flex: 1;
+      height: var(--bh);
+      border-radius: var(--r);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid var(--brd);
+      background: transparent;
+      color: var(--txt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      transition: opacity .15s, background .15s;
+      padding: 0 4px;
+    }
+
+    .abtn.on {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+    }
+
+    .abtn.off {
+      opacity: .18;
+      pointer-events: none;
+    }
+
+    .abtn:active:not(.off) {
+      opacity: .6;
+    }
+
+    .ab-lbl {
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+
+    .ab-amt {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      line-height: 1.1;
+    }
+
+    .rgrp {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .rmain {
+      flex: 1;
+    }
+
+    .rarr {
+      width: 36px;
+      height: var(--bh);
+      border-radius: var(--r);
+      border: 1px solid var(--brd);
+      background: transparent;
+      color: var(--txt);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity .15s, background .15s;
+    }
+
+    .rarr.on {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+    }
+
+    .rarr.off {
+      opacity: .18;
+      pointer-events: none;
+    }
+
+    .rarr:active:not(.off) {
+      opacity: .6;
+    }
+
+    /* ─── POT ─── */
+    .pot-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 16px;
+      position: relative;
+    }
+
+    .pot-line {
+      width: 100%;
+      height: 1px;
+      background: var(--brd);
+    }
+
+    .pot-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .pot-lbl {
+      font-size: 9px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .pot-amt {
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      text-align: center;
+    }
+
+    .pot-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      letter-spacing: .08em;
+    }
+
+    .pdots {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .pdot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brd);
+    }
+
+    .pdot.done {
+      background: rgba(240, 240, 240, .4);
+    }
+
+    .pdot.cur {
+      background: var(--txt);
+    }
+
+    /* ─── RAISE PANEL ─── */
+    #raise-panel {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surf);
+      border-top: 1px solid var(--brd);
+      border-radius: 16px 16px 0 0;
+      padding: 20px 20px calc(env(safe-area-inset-bottom, 16px)+10px);
+      transform: translateY(100%);
+      transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+      z-index: 100;
+    }
+
+    #raise-panel.open {
+      transform: translateY(0);
+    }
+
+    #raise-panel.ptop {
+      top: 0;
+      bottom: auto;
+      border-top: none;
+      border-bottom: 1px solid var(--brd);
+      border-radius: 0 0 16px 16px;
+      padding: calc(env(safe-area-inset-top, 16px)+10px) 20px 20px;
+      transform: translateY(-100%) rotate(180deg);
+    }
+
+    #raise-panel.ptop.open {
+      transform: translateY(0) rotate(180deg);
+    }
+
+    .phdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .pttl {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .pclose {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--brd);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--txt);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rdisp {
+      text-align: center;
+      font-size: 36px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      letter-spacing: -.01em;
+    }
+
+    .slwrap {
+      padding: 4px 0 14px;
+    }
+
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--brd);
+      border-radius: 1px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--txt);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .psbtn {
+      height: 40px;
+      border: 1px solid var(--brd);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: background .12s;
+    }
+
+    .psbtn:active {
+      background: var(--s2);
+    }
+
+    .psbtn.sel {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+    }
+
+    .pconf {
+      width: 100%;
+      height: var(--bh);
+      background: var(--txt);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--r);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pconf:active {
+      background: #ccc;
+    }
+
+    /* ─── WIN OVERLAY ─── */
+    #win-ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    #win-ov.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .wname {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .wsub {
+      font-size: 11px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .wbtn {
+      width: 200px;
+      height: var(--bh);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      background: transparent;
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .wbtn.pri {
+      background: var(--txt);
+      color: var(--bg);
+      border-color: var(--txt);
+    }
+
+    .wbtn:active {
+      opacity: .7;
+    }
+
+    .sd-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 260px;
+    }
+
+    .sdbtn {
+      width: 100%;
+      height: var(--bh);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      background: var(--surf);
+      color: var(--txt);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: .1em;
+      cursor: pointer;
+    }
+
+    .sdbtn:active {
+      background: var(--s2);
+    }
+
+    /* Fold ghost */
+    .fghost {
+      position: fixed;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(248, 113, 113, .12);
+      border: 1px solid var(--red);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--red);
+      opacity: 0;
+      transition: opacity .15s;
+      z-index: 50;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU -->
+  <div class="screen" id="s-menu">
+    <div class="logo">Texas <span>Hold'em</span></div>
+    <button class="mbtn pri" onclick="startGame()">Lancer la partie</button>
+    <button class="mbtn" onclick="goScreen('cfg')">Configurer</button>
+    <button class="mbtn" onclick="goScreen('rules')">Règles</button>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="screen hidden" id="s-cfg">
+    <div class="cfg-hdr">
+      <button class="back" onclick="goScreen('menu')">←</button>
+      <div class="cfg-ttl">Configuration</div>
+    </div>
+
+    <div class="csec">
+      <div class="clbl">Nombre de joueurs</div>
+      <div class="pcrow">
+        <button class="pc-btn on" id="pc2" onclick="setPCount(2)">2</button>
+        <button class="pc-btn" id="pc3" onclick="setPCount(3)">3</button>
+        <button class="pc-btn" id="pc4" onclick="setPCount(4)">4</button>
+      </div>
+    </div>
+
+    <!-- Top row names (hidden for 2p) -->
+    <div id="top-names" style="display:none">
+      <div class="crow">
+        <div class="csec">
+          <div class="clbl">Joueur 3 (haut-g)</div>
+          <input class="cinp" id="cfg-p3" type="text" placeholder="Joueur 3" maxlength="10">
+        </div>
+        <div class="csec" id="p4-sec">
+          <div class="clbl">Joueur 4 (haut-d)</div>
+          <input class="cinp" id="cfg-p4" type="text" placeholder="Joueur 4" maxlength="10">
+        </div>
+      </div>
+    </div>
+
+    <div class="crow">
+      <div class="csec">
+        <div class="clbl" id="lbl-p1">Joueur 1 (bas)</div>
+        <input class="cinp" id="cfg-p1" type="text" placeholder="Joueur 1" maxlength="10">
+      </div>
+      <div class="csec" id="p2-sec">
+        <div class="clbl" id="lbl-p2">Joueur 2 (bas)</div>
+        <input class="cinp" id="cfg-p2" type="text" placeholder="Joueur 2" maxlength="10">
+      </div>
+    </div>
+
+    <div class="csec">
+      <div class="clbl">Stack de départ</div>
+      <input class="cinp" id="cfg-stack" type="number" value="1000" min="100" step="100" oninput="updateBlInfo()">
+      <div class="blinfo" id="bl-info">SB : 5 · BB : 10</div>
+    </div>
+
+    <div class="csec">
+      <div class="clbl">Vibration</div>
+      <div class="tog-row">
+        <span class="tog-lbl">Retour haptique</span>
+        <div class="tog on" id="vib-tog" onclick="G.vib=!G.vib;this.classList.toggle('on',G.vib)"></div>
+      </div>
+    </div>
+
+    <button class="cstart" onclick="startGame()">Commencer →</button>
+  </div>
+
+  <!-- RULES -->
+  <div class="screen hidden" id="s-rules">
+    <div class="cfg-hdr">
+      <button class="back" onclick="goScreen('menu')">←</button>
+      <div class="cfg-ttl">Règles Hold'em</div>
+    </div>
+    <div class="rc">
+      <h3>Structure</h3>
+      Le dealer poste la SB, le joueur suivant la BB. En heads-up : dealer = SB, il agit en premier pré-flop.
+      <h3>Ordre preflop</h3>
+      Le joueur après la BB agit en premier (UTG). En HU : SB (dealer) en premier.
+      <h3>Ordre postflop</h3>
+      Le joueur à gauche du dealer agit en premier.
+      <h3>Actions</h3>
+      <strong>Check</strong> — passer (si aucune mise). <strong>Call</strong> — suivre. <strong>Raise</strong> —
+      relancer (min ×2). <strong>Fold</strong> — glisser sa zone vers le centre.
+      <h3>Pot</h3>
+      En fin de main, glissez le pot vers le côté gagnant (haut ou bas). En cas de split, les boutons joueurs
+      apparaissent.
+    </div>
+  </div>
+
+  <!-- TRANSITION -->
+  <div class="screen hidden" id="s-tr" onclick="tapTransition()">
+    <div class="tr-lbl">Passage à</div>
+    <div class="tr-ttl" id="tr-name">Flop</div>
+    <div class="tr-hint">Toucher pour continuer</div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="s-game">
+    <div id="game-wrap"></div>
+  </div>
+
+  <!-- RAISE PANEL -->
+  <div id="raise-panel">
+    <div class="phdr">
+      <div class="pttl">Raise</div>
+      <button class="pclose" onclick="closeRaise()">✕</button>
+    </div>
+    <div class="rdisp" id="r-disp">0</div>
+    <div class="slwrap">
+      <input type="range" id="r-slider" min="0" max="1000" value="0" oninput="onSlider()">
+    </div>
+    <div class="presets">
+      <button class="psbtn" onclick="setPreset('1bb',this)">1 BB</button>
+      <button class="psbtn" onclick="setPreset('half',this)">½ Pot</button>
+      <button class="psbtn" onclick="setPreset('pot',this)">Pot</button>
+      <button class="psbtn" onclick="setPreset('allin',this)">All-in</button>
+    </div>
+    <button class="pconf" onclick="confirmRaise()">Confirmer →</button>
+  </div>
+
+  <!-- WIN -->
+  <div id="win-ov">
+    <div class="wname" id="w-name">—</div>
+    <div class="wsub" id="w-sub">remporte le pot</div>
+    <div id="w-acts"></div>
+  </div>
+
+  <div class="fghost" id="fghost">Fold</div>
+
+  <script>
+    // ══════════ STATE ══════════
+    const G = {
+      pc: 2,                          // player count
+      names: ['J1', 'J2', 'J3', 'J4'],
+      stacks: [1000, 1000, 1000, 1000],
+      startStack: 1000,
+      bb: 10, sb: 5,
+      pot: 0,
+      curBet: [0, 0, 0, 0],             // bet this street
+      streetBet: 0,
+      dealer: 0,                      // index in activePlayers[]
+      turnIdx: 0,                     // index in inHand[]
+      phase: 'preflop',
+      vib: true,
+      raiseFor: -1,
+      raiseVal: 0,
+      handActive: false,
+      acted: [false, false, false, false],
+      folded: [false, false, false, false],
+      active: [],                      // all players in game (not busted)
+      inHand: [],                      // players not folded this hand
+      trTimeout: null,
+      trDone: false,
+    };
+
+    // seat layout per player count:
+    // 2p: seats=[1(top),0(bot)]  — top=rotated
+    // 3p: seats=[2(top-L),X(top-R disabled),0(bot-L),1(bot-R)]
+    // 4p: seats=[2(top-L),3(top-R),0(bot-L),1(bot-R)]
+    // player index 0→playerArray[0], etc.
+
+    function goScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById('s-' + id).classList.remove('hidden');
+      if (id === 'cfg') updateBlInfo();
+    }
+
+    function setPCount(n) {
+      G.pc = n;
+      [2, 3, 4].forEach(i => document.getElementById('pc' + i).classList.toggle('on', i === n));
+      document.getElementById('top-names').style.display = n >= 3 ? 'block' : 'none';
+      const p4sec = document.getElementById('p4-sec');
+      const p4inp = document.getElementById('cfg-p4');
+      p4sec.style.opacity = n < 4 ? '.3' : '1';
+      p4inp.disabled = n < 4;
+      // Label updates
+      document.getElementById('lbl-p1').textContent = n >= 3 ? 'Joueur 1 (bas-g)' : 'Joueur 1 (bas)';
+      document.getElementById('lbl-p2').textContent = n >= 3 ? 'Joueur 2 (bas-d)' : 'Joueur 2 (bas)';
+    }
+
+    function updateBlInfo() {
+      const s = parseInt(document.getElementById('cfg-stack').value) || 1000;
+      const sb = Math.max(1, Math.round(s * .005));
+      const bb = Math.max(2, Math.round(s * .01));
+      document.getElementById('bl-info').textContent = `SB : ${fmt(sb)} · BB : ${fmt(bb)}`;
+    }
+
+    // ══════════ START ══════════
+    function startGame() {
+      const n = G.pc;
+      G.names[0] = document.getElementById('cfg-p1').value.trim() || 'J1';
+      G.names[1] = document.getElementById('cfg-p2').value.trim() || 'J2';
+      if (n >= 3) G.names[2] = document.getElementById('cfg-p3').value.trim() || 'J3';
+      if (n >= 4) G.names[3] = document.getElementById('cfg-p4').value.trim() || 'J4';
+      G.startStack = parseInt(document.getElementById('cfg-stack').value) || 1000;
+      G.sb = Math.max(1, Math.round(G.startStack * .005));
+      G.bb = Math.max(2, Math.round(G.startStack * .01));
+      G.stacks = Array(4).fill(G.startStack);
+      G.active = Array.from({ length: n }, (_, i) => i);
+      G.dealer = 0;
+      buildLayout();
+      goScreen('game');
+      dealHand();
+    }
+
+    // ══════════ LAYOUT ══════════
+    function buildLayout() {
+      const wrap = document.getElementById('game-wrap');
+      wrap.innerHTML = '';
+      const n = G.pc;
+
+      if (n === 2) {
+        // Simple 3-row grid
+        wrap.style.cssText = 'display:grid;grid-template-rows:1fr auto 1fr;height:100%;width:100%;';
+        wrap.appendChild(makeZone(1, true));
+        wrap.appendChild(makePot());
+        wrap.appendChild(makeZone(0, false));
+      } else {
+        // 4-cell grid (2 top, pot spanning, 2 bottom)
+        wrap.style.cssText = 'display:grid;grid-template-rows:1fr auto 1fr;grid-template-columns:1fr 1fr;height:100%;width:100%;';
+        // top-left: player index 2
+        wrap.appendChild(makeZone(2, true));
+        // top-right: player index 3 (disabled if 3p)
+        wrap.appendChild(makeZone(3, true, n < 4));
+        // pot
+        const pot = makePot(); pot.style.gridColumn = '1/3'; wrap.appendChild(pot);
+        // bottom-left: player 0
+        wrap.appendChild(makeZone(0, false));
+        // bottom-right: player 1
+        wrap.appendChild(makeZone(1, false));
+      }
+
+      initSwipes();
+    }
+
+    function makeZone(pi, rotated, disabled = false) {
+      const d = document.createElement('div');
+      d.className = 'pzone' + (rotated ? ' rot' : '') + (disabled ? ' disabled' : '');
+      d.id = 'zone-' + pi;
+      d.dataset.pi = pi;
+
+      if (disabled) {
+        d.innerHTML = `<div style="opacity:.1;font-size:11px;letter-spacing:.1em;color:var(--muted);">—</div>`;
+        return d;
+      }
+
+      d.innerHTML = `
+    <div class="dbadge" id="db-${pi}">BTN</div>
+    <div class="bbadge" id="bb-${pi}">—</div>
+    <div class="pinner">
+      <div class="p-name" id="pn-${pi}">${G.names[pi]}</div>
+      <div class="p-stk" id="ps-${pi}">${fmt(G.stacks[pi])}</div>
+      <div class="p-bet" id="pb-${pi}"></div>
+      <div class="arow" id="ar-${pi}">
+        <button class="abtn off" id="bc-${pi}" onclick="doCall(${pi})">
+          <span class="ab-lbl">Check</span>
+          <span class="ab-amt" id="bca-${pi}"></span>
+        </button>
+        <div class="rgrp">
+          <button class="abtn rmain off" id="br-${pi}" onclick="doQuickRaise(${pi})">
+            <span class="ab-lbl">Raise</span>
+            <span class="ab-amt" id="bra-${pi}"></span>
+          </button>
+          <button class="rarr off" id="ba-${pi}" onclick="openRaise(${pi})">▲</button>
+        </div>
+      </div>
+    </div>`;
+      return d;
+    }
+
+    function makePot() {
+      const d = document.createElement('div');
+      d.className = 'pot-cell'; d.id = 'pot-zone';
+      d.innerHTML = `
+    <div class="pot-line"></div>
+    <div class="pot-inner">
+      <div class="pot-lbl">Pot</div>
+      <div class="pot-amt" id="pot-amt">0</div>
+      <div class="pot-sub" id="pot-sub"></div>
+      <div class="pdots">
+        <div class="pdot" id="pd0"></div><div class="pdot" id="pd1"></div>
+        <div class="pdot" id="pd2"></div><div class="pdot" id="pd3"></div>
+      </div>
+    </div>
+    <div class="pot-line"></div>`;
+      // Pot swipe
+      let py = null;
+      d.addEventListener('touchstart', e => { py = e.touches[0].clientY; }, { passive: true });
+      d.addEventListener('touchend', e => {
+        if (py === null) return;
+        const dy = e.changedTouches[0].clientY - py; py = null;
+        if (Math.abs(dy) < 44 || G.pot <= 0) return;
+        // up = top players, down = bottom players
+        const topP = G.inHand.filter(p => { const z = document.getElementById('zone-' + p); return z && z.classList.contains('rot'); });
+        const botP = G.inHand.filter(p => { const z = document.getElementById('zone-' + p); return z && !z.classList.contains('rot'); });
+        const cands = dy < 0 ? topP : botP;
+        if (cands.length === 1) awardPot(cands[0]);
+        else if (cands.length > 1) showShowdown(cands);
+      });
+      return d;
+    }
+
+    // ══════════ DEAL ══════════
+    function dealHand() {
+      const ap = G.active;
+      G.pot = 0;
+      G.curBet = [0, 0, 0, 0];
+      G.streetBet = 0;
+      G.acted = [false, false, false, false];
+      G.folded = [false, false, false, false];
+      G.inHand = [...ap];
+      G.phase = 'preflop';
+      G.handActive = true;
+
+      ap.forEach(p => {
+        const z = document.getElementById('zone-' + p);
+        if (z) z.classList.remove('folded');
+      });
+
+      const n = ap.length;
+      const d = G.dealer % n;
+
+      if (n === 2) {
+        const sb = ap[d], bb = ap[(d + 1) % n];
+        postBlind(sb, G.sb); postBlind(bb, G.bb);
+        G.streetBet = G.bb;
+        G.turnIdx = d; // SB first preflop HU
+      } else {
+        const sb = ap[(d + 1) % n], bb = ap[(d + 2) % n];
+        postBlind(sb, G.sb); postBlind(bb, G.bb);
+        G.streetBet = G.bb;
+        G.turnIdx = (d + 3) % n; // UTG first
+      }
+
+      updateUI(); vibrate();
+    }
+
+    function postBlind(pi, amt) {
+      const a = Math.min(amt, G.stacks[pi]);
+      G.stacks[pi] -= a; G.pot += a; G.curBet[pi] = a;
+    }
+
+    // ══════════ ACTIVE PLAYER ══════════
+    function curPlayer() {
+      return G.inHand[G.turnIdx % G.inHand.length];
+    }
+
+    // ══════════ ACTIONS ══════════
+    function doCall(pi) {
+      if (pi !== curPlayer()) return;
+      const toCall = Math.max(0, G.streetBet - G.curBet[pi]);
+      if (toCall <= 0) {
+        G.acted[pi] = true; advanceTurn();
+      } else {
+        const a = Math.min(toCall, G.stacks[pi]);
+        G.stacks[pi] -= a; G.pot += a; G.curBet[pi] += a;
+        G.acted[pi] = true; advanceTurn();
+      }
+      updateUI(); vibrate();
+    }
+
+    function doQuickRaise(pi) {
+      if (pi !== curPlayer()) return;
+      const minR = Math.max(G.streetBet * 2, G.bb * 2);
+      const maxR = G.stacks[pi] + G.curBet[pi];
+      applyRaise(pi, Math.min(minR, maxR));
+    }
+
+    function openRaise(pi) {
+      if (pi !== curPlayer()) return;
+      G.raiseFor = pi;
+      const minR = Math.max(G.streetBet * 2, G.bb * 2);
+      const maxR = G.stacks[pi] + G.curBet[pi];
+      G.raiseVal = Math.min(minR, maxR);
+      const sl = document.getElementById('r-slider');
+      sl.min = minR; sl.max = maxR; sl.value = G.raiseVal;
+      document.getElementById('r-disp').textContent = fmt(G.raiseVal);
+      document.querySelectorAll('.psbtn').forEach(b => b.classList.remove('sel'));
+      const z = document.getElementById('zone-' + pi);
+      const isTop = z && z.classList.contains('rot');
+      const rp = document.getElementById('raise-panel');
+      rp.classList.toggle('ptop', isTop);
+      rp.classList.add('open');
+    }
+
+    function closeRaise() {
+      const rp = document.getElementById('raise-panel');
+      rp.classList.remove('open', 'ptop');
+    }
+
+    function onSlider() {
+      G.raiseVal = parseInt(document.getElementById('r-slider').value);
+      document.getElementById('r-disp').textContent = fmt(G.raiseVal);
+      document.querySelectorAll('.psbtn').forEach(b => b.classList.remove('sel'));
+    }
+
+    function setPreset(type, el) {
+      const pi = G.raiseFor;
+      const maxR = G.stacks[pi] + G.curBet[pi];
+      const minR = parseInt(document.getElementById('r-slider').min);
+      let v;
+      if (type === '1bb') v = Math.max(G.streetBet + G.bb, G.bb * 2);
+      else if (type === 'half') v = G.streetBet + Math.round(G.pot / 2);
+      else if (type === 'pot') v = G.streetBet + G.pot;
+      else v = maxR;
+      v = Math.min(maxR, Math.max(minR, v));
+      G.raiseVal = v;
+      document.getElementById('r-slider').value = v;
+      document.getElementById('r-disp').textContent = fmt(v);
+      document.querySelectorAll('.psbtn').forEach(b => b.classList.remove('sel'));
+      el.classList.add('sel');
+    }
+
+    function confirmRaise() {
+      closeRaise(); applyRaise(G.raiseFor, G.raiseVal);
+    }
+
+    function applyRaise(pi, total) {
+      total = Math.max(total, G.streetBet + 1);
+      total = Math.min(total, G.stacks[pi] + G.curBet[pi]);
+      const extra = total - G.curBet[pi];
+      G.stacks[pi] -= extra; G.pot += extra;
+      G.curBet[pi] = total; G.streetBet = total;
+      G.acted[pi] = true;
+      G.inHand.forEach(p => { if (p !== pi) G.acted[p] = false; });
+      const idx = G.inHand.indexOf(pi);
+      G.turnIdx = (idx + 1) % G.inHand.length;
+      updateUI(); vibrate();
+    }
+
+    // ══════════ TURN ADVANCE ══════════
+    function advanceTurn() {
+      const ihp = G.inHand;
+      const cur = ihp.indexOf(curPlayer());
+      const allActed = ihp.every(p => G.acted[p]);
+      const betsEq = ihp.every(p => G.curBet[p] === G.streetBet);
+
+      if (allActed && betsEq) {
+        nextStreet();
+      } else {
+        G.turnIdx = (cur + 1) % ihp.length;
+      }
+    }
+
+    function nextStreet() {
+      G.curBet = [0, 0, 0, 0]; G.streetBet = 0;
+      G.acted = [false, false, false, false];
+
+      const phases = ['preflop', 'flop', 'turn', 'river'];
+      const idx = phases.indexOf(G.phase);
+      if (idx < 0 || idx === 3) {
+        G.phase = 'showdown'; G.handActive = false; G.turnIdx = -1;
+        updateUI(); showShowdown(G.inHand); return;
+      }
+
+      const next = phases[idx + 1];
+      const labels = { flop: 'Flop', turn: 'Turn', river: 'River' };
+      document.getElementById('tr-name').textContent = labels[next];
+      G.trDone = false;
+      if (G.trTimeout) clearTimeout(G.trTimeout);
+      G.trTimeout = setTimeout(() => { if (!G.trDone) continueStreet(next); }, 2000);
+      goScreen('tr');
+    }
+
+    function tapTransition() {
+      if (!G.trDone) { G.trDone = true; if (G.trTimeout) clearTimeout(G.trTimeout); continueStreet(document.getElementById('tr-name').textContent.toLowerCase()); }
+    }
+
+    function continueStreet(phase) {
+      G.trDone = true; G.phase = phase;
+      const n = G.inHand.length;
+      const ap = G.active;
+      const dealerPlayer = ap[G.dealer % ap.length];
+      let firstTurnIdx = 0;
+      for (let i = 1; i <= n; i++) {
+        const dInHand = G.inHand.indexOf(dealerPlayer);
+        const candidate = G.inHand[(dInHand + i) % n];
+        if (candidate !== undefined) { firstTurnIdx = G.inHand.indexOf(candidate); break; }
+      }
+      G.turnIdx = firstTurnIdx;
+      goScreen('game'); updateUI(); vibrate();
+    }
+
+    // ══════════ FOLD ══════════
+    function doFold(pi) {
+      if (!G.handActive || G.folded[pi]) return;
+      G.folded[pi] = true;
+      G.inHand = G.inHand.filter(p => p !== pi);
+      const z = document.getElementById('zone-' + pi);
+      if (z) z.classList.add('folded');
+      vibrate();
+
+      if (G.inHand.length === 1) { awardPot(G.inHand[0]); return; }
+
+      // Fix turn index
+      G.turnIdx = G.turnIdx % G.inHand.length;
+
+      const allActed = G.inHand.every(p => G.acted[p]);
+      const betsEq = G.inHand.every(p => G.curBet[p] === G.streetBet);
+      if (allActed && betsEq) nextStreet();
+      else updateUI();
+    }
+
+    // ══════════ AWARD / SHOWDOWN ══════════
+    function awardPot(pi) {
+      G.stacks[pi] += G.pot;
+      G.handActive = false; G.turnIdx = -1;
+      const el = document.getElementById('ps-' + pi);
+      if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+      document.getElementById('w-name').textContent = G.names[pi];
+      document.getElementById('w-sub').textContent = `remporte ${fmt(G.pot)}`;
+      G.pot = 0;
+      document.getElementById('w-acts').innerHTML =
+        `<button class="wbtn pri" onclick="newHand()">Main suivante</button>
+     <button class="wbtn" onclick="goScreen('menu')">Menu</button>`;
+      document.getElementById('win-ov').classList.add('show');
+      updateUI();
+    }
+
+    function showShowdown(candidates) {
+      document.getElementById('w-name').textContent = 'Showdown';
+      document.getElementById('w-sub').textContent = 'Qui remporte le pot ?';
+      const btns = candidates.map(p => `<button class="sdbtn" onclick="awardPot(${p})">${G.names[p]}</button>`).join('');
+      document.getElementById('w-acts').innerHTML =
+        `<div class="sd-wrap">${btns}<button class="wbtn" onclick="goScreen('menu')" style="margin-top:4px">Menu</button></div>`;
+      document.getElementById('win-ov').classList.add('show');
+    }
+
+    function newHand() {
+      document.getElementById('win-ov').classList.remove('show');
+      closeRaise();
+      G.active = G.active.filter(p => G.stacks[p] > 0);
+      if (G.active.length < 2) {
+        const w = G.active[0];
+        document.getElementById('w-name').textContent = G.names[w ?? 0];
+        document.getElementById('w-sub').textContent = 'Gagne la partie !';
+        document.getElementById('w-acts').innerHTML = `<button class="wbtn pri" onclick="goScreen('menu')">Menu</button>`;
+        document.getElementById('win-ov').classList.add('show');
+        return;
+      }
+      G.dealer = (G.dealer + 1) % G.active.length;
+      dealHand();
+    }
+
+    // ══════════ SWIPES ══════════
+    function initSwipes() {
+      const ghost = document.getElementById('fghost');
+      G.active.forEach(pi => {
+        const zone = document.getElementById('zone-' + pi);
+        if (!zone) return;
+        const isTop = zone.classList.contains('rot');
+        let sd = null;
+        zone.addEventListener('touchstart', e => {
+          if (e.target.closest('.abtn,.rgrp,.rarr')) return;
+          sd = { y: e.touches[0].clientY, x: e.touches[0].clientX, moved: false };
+        }, { passive: true });
+        zone.addEventListener('touchmove', e => {
+          if (!sd) return;
+          const dy = e.touches[0].clientY - sd.y;
+          const dx = Math.abs(e.touches[0].clientX - sd.x);
+          const towards = isTop ? (dy > 30) : (dy < -30);
+          if (Math.abs(dy) > 20 && dx < 60 && towards) {
+            sd.moved = true;
+            ghost.style.left = (e.touches[0].clientX - 35) + 'px';
+            ghost.style.top = (e.touches[0].clientY - 35) + 'px';
+            ghost.style.opacity = '1';
+          }
+        }, { passive: true });
+        zone.addEventListener('touchend', e => {
+          ghost.style.opacity = '0';
+          if (!sd) return;
+          const dy = e.changedTouches[0].clientY - sd.y;
+          const towards = isTop ? (dy > 55) : (dy < -55);
+          if (sd.moved && towards && G.handActive && !G.folded[pi]) doFold(pi);
+          sd = null;
+        });
+      });
+    }
+
+    // ══════════ RENDER ══════════
+    function updateUI() {
+      const phases = ['preflop', 'flop', 'turn', 'river'];
+      const phI = phases.indexOf(G.phase);
+      for (let i = 0; i < 4; i++) {
+        const d = document.getElementById('pd' + i);
+        if (d) d.className = 'pdot' + (i < phI ? ' done' : i === phI ? ' cur' : '');
+      }
+      const pa = document.getElementById('pot-amt');
+      if (pa) pa.textContent = fmt(G.pot);
+      const ps = document.getElementById('pot-sub');
+      if (ps) ps.textContent = G.streetBet > 0 ? `Mise : ${fmt(G.streetBet)}` : '';
+
+      const ap = G.active, n = ap.length;
+      const d = G.dealer % n;
+      const dealerP = ap[d];
+      const sbP = n === 2 ? ap[d] : ap[(d + 1) % n];
+      const bbP = n === 2 ? ap[(d + 1) % n] : ap[(d + 2) % n];
+
+      ap.forEach(pi => {
+        const pnEl = document.getElementById('pn-' + pi);
+        const psEl = document.getElementById('ps-' + pi);
+        const pbEl = document.getElementById('pb-' + pi);
+        const dbEl = document.getElementById('db-' + pi);
+        const bbEl = document.getElementById('bb-' + pi);
+        const bcEl = document.getElementById('bc-' + pi);
+        const bcaEl = document.getElementById('bca-' + pi);
+        const brEl = document.getElementById('br-' + pi);
+        const braEl = document.getElementById('bra-' + pi);
+        const baEl = document.getElementById('ba-' + pi);
+        if (!psEl) return;
+
+        psEl.textContent = fmt(G.stacks[pi]);
+        if (pbEl) pbEl.textContent = G.curBet[pi] > 0 ? `+${fmt(G.curBet[pi])}` : '';
+        if (dbEl) dbEl.classList.toggle('vis', pi === dealerP);
+        if (bbEl) {
+          const t = pi === sbP ? 'SB' : pi === bbP ? 'BB' : '';
+          bbEl.textContent = t; bbEl.style.display = t ? '' : 'none';
+        }
+
+        const myTurn = G.handActive && !G.folded[pi] && G.inHand.length > 0 && curPlayer() === pi;
+        if (pnEl) pnEl.classList.toggle('active', myTurn);
+
+        if (bcEl) {
+          const toCall = Math.max(0, G.streetBet - G.curBet[pi]);
+          const isChk = toCall === 0;
+          bcEl.querySelector('.ab-lbl').textContent = isChk ? 'Check' : 'Call';
+          if (bcaEl) bcaEl.textContent = isChk ? '' : fmt(toCall);
+          bcEl.classList.toggle('on', myTurn);
+          bcEl.classList.toggle('off', !myTurn);
+        }
+        if (brEl && baEl) {
+          const minR = Math.max(G.streetBet * 2, G.bb * 2);
+          const maxR = G.stacks[pi] + G.curBet[pi];
+          const dispR = Math.min(minR, maxR);
+          if (braEl) braEl.textContent = fmt(dispR);
+          const canR = myTurn && G.stacks[pi] > 0;
+          brEl.classList.toggle('on', myTurn);
+          brEl.classList.toggle('off', !canR);
+          baEl.classList.toggle('on', myTurn);
+          baEl.classList.toggle('off', !canR);
+        }
+      });
+    }
+
+    // ══════════ UTILS ══════════
+    function fmt(n) {
+      n = Math.round(n);
+      if (n >= 10000) return Math.round(n / 1000) + 'K';
+      if (n >= 1000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'K';
+      return String(n);
+    }
+    function vibrate() { if (G.vib && navigator.vibrate) navigator.vibrate(18); }
+
+    // INIT
+    setPCount(2);
+    goScreen('menu');
+  </script>
+</body>
+
+</html>
